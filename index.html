@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Medical Parasitology Quiz</title>
+    <style>
+        :root {
+            --primary-bg: #0a192f;
+            --secondary-bg: #112240;
+            --glass-bg: rgba(255, 255, 255, 0.05);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --text-main: #e6f1ff;
+            --text-muted: #8892b0;
+            --accent: #64ffda;
+            --correct: #2ecc71;
+            --wrong: #e74c3c;
+        }
+
+        body {
+            margin: 0;
+            padding: 20px;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, var(--primary-bg), var(--secondary-bg), #020c1b);
+            color: var(--text-main);
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .glass-panel {
+            background: var(--glass-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+            margin-bottom: 25px;
+        }
+
+        header.glass-panel {
+            text-align: center;
+        }
+
+        h1 {
+            margin: 0 0 10px 0;
+            font-size: 2.2em;
+            color: #ffffff;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+            direction: ltr;
+        }
+
+        .author {
+            color: var(--accent);
+            font-size: 1.1em;
+            margin: 0;
+        }
+
+        #quiz-container {
+            display: block;
+        }
+
+        .question-card {
+            margin-bottom: 30px;
+            animation: fadeIn 0.5s ease;
+            background: rgba(255, 255, 255, 0.02);
+            padding: 20px;
+            border-radius: 15px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .question-text {
+            font-size: 1.2em;
+            line-height: 1.6;
+            margin-bottom: 20px;
+            direction: ltr;
+            text-align: left;
+            background: rgba(0,0,0,0.2);
+            padding: 15px;
+            border-radius: 10px;
+            border-left: 4px solid var(--accent);
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            direction: ltr;
+        }
+
+        @media (max-width: 600px) {
+            .options-grid { grid-template-columns: 1fr; }
+        }
+
+        .option-btn {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: var(--text-main);
+            padding: 15px;
+            border-radius: 10px;
+            text-align: left;
+            font-size: 1.05em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: inherit;
+        }
+
+        .option-btn:hover:not(:disabled) {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: var(--accent);
+        }
+
+        .option-btn:disabled {
+            cursor: default;
+        }
+
+        .option-btn.correct {
+            background: rgba(46, 204, 113, 0.2);
+            border-color: var(--correct);
+            color: #fff;
+        }
+
+        .option-btn.wrong {
+            background: rgba(231, 76, 60, 0.2);
+            border-color: var(--wrong);
+            color: #fff;
+            opacity: 0.7;
+        }
+
+        .status-message {
+            display: none;
+            margin-top: 15px;
+            padding: 10px 15px;
+            border-radius: 8px;
+            font-weight: bold;
+            direction: rtl;
+            text-align: right;
+            animation: slideDown 0.3s ease;
+        }
+
+        .status-message.correct-msg {
+            display: block;
+            background: rgba(46, 204, 113, 0.1);
+            color: var(--correct);
+            border-right: 4px solid var(--correct);
+        }
+
+        .status-message.wrong-msg {
+            display: block;
+            background: rgba(231, 76, 60, 0.1);
+            color: var(--wrong);
+            border-right: 4px solid var(--wrong);
+        }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes slideDown { from { opacity: 0; height: 0; } to { opacity: 1; height: auto; } }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header class="glass-panel">
+            <h1>Comprehensive Parasitology Quiz</h1>
+            <p class="author">أجب عن الأسئلة التالية لاختبار معلوماتك</p>
+        </header>
+
+        <div id="quiz-container" class="glass-panel">
+            </div>
+    </div>
+
+    <script>
+        const quizData = [
+            {
+                question: "1. What is the definition of a \"Final host (definitive host)\"?",
+                options: [
+                    "A) The host in which some development of the parasite occurs but does not reach maturity.",
+                    "B) The host in which the parasite reaches sexual maturity and reproduction.",
+                    "C) Hosts that can serve as a source of infection for humans or domestic animals.",
+                    "D) A living carrier responsible for transporting a parasite."
+                ],
+                correctIndex: 1
+            },
+            {
+                question: "2. A parasite that is completely unable to survive outside of its host is classified as a/an:",
+                options: [
+                    "A) Facultative parasite",
+                    "B) Obligatory parasite",
+                    "C) Vector",
+                    "D) Reservoir"
+                ],
+                correctIndex: 1
+            },
+            {
+                question: "3. Which of the following is the infective stage of Entamoeba histolytica?",
+                options: [
+                    "A) Trophozoite",
+                    "B) Precystic amoeba",
+                    "C) Mature cyst",
+                    "D) Binucleate cyst"
+                ],
+                correctIndex: 2
+            },
+            {
+                question: "4. Acute amoebic dysentery caused by Entamoeba histolytica is characterized by flask-shaped ulcers. Which enzyme is responsible for this tissue destruction?",
+                options: [
+                    "A) Amylase",
+                    "B) Lipase",
+                    "C) Cysteine proteases",
+                    "D) Polymerase"
+                ],
+                correctIndex: 2
+            },
+            {
+                question: "5. In cases of Hepatic Amoebiasis, what is the characteristic appearance of the pus obtained by aspiration of the liver abscess?",
+                options: [
+                    "A) Thick, reddish-brown pus",
+                    "B) Clear, watery fluid",
+                    "C) Greenish-yellow purulent fluid",
+                    "D) Thin, milky white fluid"
+                ],
+                correctIndex: 0
+            },
+            {
+                question: "6. What type of motility/movement is characteristic of the Trophozoite stage of Naegleria fowleri?",
+                options: [
+                    "A) Jerky movement or spinning",
+                    "B) Slug-like motility",
+                    "C) Finger-like pseudopodia progressive movement",
+                    "D) Ciliary beating"
+                ],
+                correctIndex: 1
+            },
+            {
+                question: "7. How does Naegleria fowleri primarily invade the human brain during swimming?",
+                options: [
+                    "A) By direct invasion through the cornea of the eye.",
+                    "B) Through ingestion of contaminated water into the digestive tract.",
+                    "C) By penetrating the cribriform plate of the ethmoid bone through the nasal cavity.",
+                    "D) Via an arthropod vector bite."
+                ],
+                correctIndex: 2
+            },
+            {
+                question: "8. What are the clinical aspects/diseases associated with Acanthamoeba species infection?",
+                options: [
+                    "A) Naegleriasis",
+                    "B) Amoebic dysentery and liver abscess",
+                    "C) Granulomatous amoebic encephalitis (G.A.E) and Acanthamoeba keratitis",
+                    "D) Hydatid cyst disease"
+                ],
+                correctIndex: 2
+            },
+            {
+                question: "9. Which amoeba can have both the cyst and trophozoite stages act as the infective stage, and targets the CNS and cornea of the eye?",
+                options: [
+                    "A) Entamoeba histolytica",
+                    "B) Naegleria fowleri",
+                    "C) Acanthamoeba species",
+                    "D) Entamoeba coli"
+                ],
+                correctIndex: 2
+            },
+            {
+                question: "10. According to scientific naming rules, in \"Entamoeba histolytica\", the word \"Entamoeba\" represents the:",
+                options: [
+                    "A) Specific name (Species)",
+                    "B) Generic name (Genus)",
+                    "C) Family name",
+                    "D) Class name"
+                ],
+                correctIndex: 1
+            },
+            {
+                question: "11. Which of the following non-pathogenic amoebae lives in the mouth pocket and has a Trophozoite as its only infective stage?",
+                options: [
+                    "A) Entamoeba coli",
+                    "B) Endolimax nana",
+                    "C) Entamoeba gingivalis",
+                    "D) Iodamoeba bütschlii"
+                ],
+                correctIndex: 2
+            },
+            {
+                question: "12. What is the characteristic motility of Giardia lamblia trophozoite?",
+                options: [
+                    "A) Sluggish and non-progressive",
+                    "B) Falling leaf",
+                    "C) Stiff, rotary, and directional",
+                    "D) Jerky and nervous"
+                ],
+                correctIndex: 1
+            },
+            {
+                question: "13. Which diagnostic methods can be used for Giardia lamblia when the parasite is shed in stool in a \"Shower\" pattern?",
+                options: [
+                    "A) Direct scraping swab only",
+                    "B) Examination of multiple stool samples, Duodenal contents by aspiration, or Enterotest",
+                    "C) Wet preparation from mouth pocket only",
+                    "D) CSF cultures on agar plates"
+                ],
+                correctIndex: 1
+            },
+            {
+                question: "14. Which of the following intestinal flagellates is transmitted via ingestion of contaminated milk (suspected to act as a shield for the parasite in patients with achlorhydria)?",
+                options: [
+                    "A) Chilomastix mesnili",
+                    "B) Entamoeba coli",
+                    "C) Trichomonas hominis",
+                    "D) Endolimax nana"
+                ],
+                correctIndex: 2
+            },
+            {
+                question: "15. The motility of Chilomastix mesnili is described as:",
+                options: [
+                    "A) Non-progressive and sluggish",
+                    "B) Jerky and nervous",
+                    "C) Stiff, rotary, and directional",
+                    "D) Active and progressive"
+                ],
+                correctIndex: 2
+            },
+            {
+                question: "16. What is the standard habitat where Trichomonas hominis resides inside the human body?",
+                options: [
+                    "A) Mouth pocket",
+                    "B) Large intestine",
+                    "C) Small intestine",
+                    "D) Central Nervous System (CNS)"
+                ],
+                correctIndex: 1
+            },
+            {
+                question: "17. Which of the following intestinal flagellates does NOT possess a cyst stage in its life cycle?",
+                options: [
+                    "A) Giardia lamblia",
+                    "B) Chilomastix mesnili",
+                    "C) Trichomonas hominis",
+                    "D) Endolimax nana"
+                ],
+                correctIndex: 2
+            },
+            {
+                question: "18. According to the morphology of Chilomastix mesnili, its cyst stage is characteristically:",
+                options: [
+                    "A) Having a clear knob on the cyst",
+                    "B) Oval with 8 nuclei",
+                    "C) Large with a massive glycogen vacuole",
+                    "D) Flask-shaped with an undulating membrane"
+                ],
+                correctIndex: 0
+            },
+            {
+                question: "19. The pathogenic flagellate Giardia lamblia typically attaches itself to the mucosal surface of which organ?",
+                options: [
+                    "A) Large intestine",
+                    "B) Stomach",
+                    "C) Small intestine (duodenum)",
+                    "D) Liver and diaphragm"
+                ],
+                correctIndex: 2
+            },
+            {
+                question: "20. Which non-pathogenic amoeba is known for having a large glycogen vacuole in its cyst stage as shown in its morphological diagram?",
+                options: [
+                    "A) Entamoeba coli",
+                    "B) Iodamoeba bütschlii",
+                    "C) Endolimax nana",
+                    "D) Entamoeba gingivalis"
+                ],
+                correctIndex: 1
+            },
+            {
+                question: "21. Which of the following is a recognized mode of infection for Trichomonas vaginalis?",
+                options: [
+                    "A) Ingestion of mature cysts in contaminated water",
+                    "B) Ingestion of uncooked meat containing sarcocysts",
+                    "C) Trophozoites migrating through a mother's birth canal to infect the unborn child",
+                    "D) Ingestion of contaminated milk acting as a protective shield"
+                ],
+                correctIndex: 2
+            },
+            {
+                question: "22. What is the characteristic clinical presentation of persistent vaginitis caused by Trichomonas vaginalis?",
+                options: [
+                    "A) Purulent bloody stools with abdominal cramps",
+                    "B) Greenish yellow liquid vaginal discharge with foul-smelling odor",
+                    "C) Severe muscle tenderness and weight loss",
+                    "D) High fever accompanied by a stiff neck"
+                ],
+                correctIndex: 1
+            },
+            {
+                question: "23. What are the typical morphological features of a Balantidium coli cyst as shown in diagnostic diagrams?",
+                options: [
+                    "A) It has a size range of 5–14 μm and contains a flagellum",
+                    "B) It features a large vacuole that fills 90% of the cell body",
+                    "C) It is a thick-walled structure measuring 40 to 50 μm with a prominent macronucleus and cilia",
+                    "D) It contains a mature oocyst filled with four naked sporozoites"
+                ],
+                correctIndex: 2
+            },
+            {
+                question: "24. Which of the following protozoans is classified under the Class Ciliophora and lists Balantidial dysentery as its caused disease?",
+                options: [
+                    "A) Cryptosporidium parvum",
+                    "B) Blastocystis hominis",
+                    "C) Sarcocystis species",
+                    "D) Balantidium coli"
+                ],
+                correctIndex: 3
+            },
+            {
+                question: "25. The infective stage of Blastocystis hominis is the:",
+                options: [
+                    "A) Trophozoite form only",
+                    "B) Thick walled cyst",
+                    "C) Mature oocyst with sporozoites",
+                    "D) Sarcocyst in muscle cells"
+                ],
+                correctIndex: 1
+            },
+            {
+                question: "26. Which diagnostic staining method is used in a General Stool Examination (G.S.E.) to identify Cryptosporidium parvum oocysts?",
+                options: [
+                    "A) Iodine stain and Modified acid-fast stain",
+                    "B) Hematoxylin and eosin stain only",
+                    "C) Gram stain and Methylene blue",
+                    "D) Leishman stain"
+                ],
+                correctIndex: 0
+            },
+            {
+                question: "27. What serves as both the definitive and intermediate host for Sarcocystis species?",
+                options: [
+                    "A) Pigs",
+                    "B) Cattle",
+                    "C) Humans",
+                    "D) Rodents"
+                ],
+                correctIndex: 2
+            },
+            {
+                question: "28. According to the life cycle of Sarcocystis, what stage is specifically found inside the muscle cells of the host?",
+                options: [
+                    "A) Oocyst",
+                    "B) Cyst",
+                    "C) Male gametocyte",
+                    "D) Female gametocyte"
+                ],
+                correctIndex: 1
+            },
+            {
+                question: "29. The standard habitat for Trichomonas tenax inside the human body is the:",
+                options: [
+                    "A) Vagina, prostate, and urethra",
+                    "B) Brush border of the intestine",
+                    "C) Mouth pockets",
+                    "D) Cecal region of the large intestine"
+                ],
+                correctIndex: 2
+            },
+            {
+                question: "30. Which of the following clinical symptoms is associated with symptomatic cases of Blastocystis hominis?",
+                options: [
+                    "A) Persistent urethritis",
+                    "B) Abdominal pain and cramping",
+                    "C) Muscle tenderness",
+                    "D) Respiratory tract invasion"
+                ],
+                correctIndex: 1
+            },
+            {
+                question: "31. What is the infective stage of Isospora belli responsible for transmitting the infection to humans?",
+                options: [
+                    "A) Unsporulated oocyst",
+                    "B) Sporulated oocyst",
+                    "C) Free trophozoites",
+                    "D) Sarcocyst in muscle cells"
+                ],
+                correctIndex: 1
+            },
+            {
+                question: "32. Which of the following laboratory diagnostic methods is used to investigate Isospora belli in fresh feces and duodenal contents?",
+                options: [
+                    "A) Gram wet preparation",
+                    "B) Wet preparation",
+                    "C) Blood culture",
+                    "D) Latex agglutination test"
+                ],
+                correctIndex: 1
+            },
+            {
+                question: "33. According to the documented clinical diagnosis, what does a heavy infection of Isospora belli include?",
+                options: [
+                    "A) Foul-smelling stool (pale yellow and of loss consistency)",
+                    "B) Persistent dry cough and severe dyspnea",
+                    "C) Neurological shock and sudden loss of consciousness",
+                    "D) Acute skin rash with pruritus in the extremities"
+                ],
+                correctIndex: 0
+            },
+            {
+                question: "34. Which crystals may be shed in the patient's stool during a heavy infection with Isospora belli?",
+                options: [
+                    "A) Uric acid crystals",
+                    "B) Calcium oxalate crystals",
+                    "C) Charcot – leyden crystals",
+                    "D) Cystine crystals"
+                ],
+                correctIndex: 2
+            },
+            {
+                question: "35. Based on the life cycle of Isospora belli, where do the sporozoites divide and mature (schizogony) inside the human host?",
+                options: [
+                    "A) In hepatocytes",
+                    "B) In cells of intestinal mucosa",
+                    "C) In red blood cells (RBCs)",
+                    "D) In skeletal muscles"
+                ],
+                correctIndex: 1
+            },
+            {
+                question: "36. What is the designated diagnostic stage shed in the feces during the life cycle of Isospora belli?",
+                options: [
+                    "A) Binucleated trophozoite stage",
+                    "B) Oocyst (Zygote stage)",
+                    "C) Free sporozoites resulting from schizogony",
+                    "D) Ruptured cyst wall stage"
+                ],
+                correctIndex: 1
+            },
+            {
+                question: "37. Which genus of Protozoa is responsible for causing the disease Cyclosporosis?",
+                options: [
+                    "A) Cryptosporidium",
+                    "B) Isospora",
+                    "C) Cyclospora",
+                    "D) Sarcocystis"
+                ],
+                correctIndex: 2
+            },
+            {
+                question: "38. During a General Stool Examination (G.S.E) for Cyclospora species, what substance is added at a 5% concentration to allow the sporocysts to become visible?",
+                options: [
+                    "A) Sodium formate",
+                    "B) Potassium dichromate",
+                    "C) Pure ethanol alcohol",
+                    "D) Concentrated iodine solution"
+                ],
+                correctIndex: 1
+            },
+            {
+                question: "39. What is the approximate size of a Cyclospora oocyst as shown in the medical diagrams?",
+                options: [
+                    "A) 1–2 μm",
+                    "B) 7–10 μm",
+                    "C) 40–50 μm",
+                    "D) 100–120 μm"
+                ],
+                correctIndex: 1
+            },
+            {
+                question: "40. Which of the following clinical aspects is commonly associated with an intestinal infection by Cyclospora species?",
+                options: [
+                    "A) Long duration of diarrhoea, vomiting, and nausea",
+                    "B) Joint stiffness and severe lower back pain",
+                    "C) Temporary hearing loss and vertigo",
+                    "D) Severe bradycardia"
+                ],
+                correctIndex: 0
+            }
+        ];
+
+        const quizContainer = document.getElementById('quiz-container');
+
+        function renderQuiz() {
+            quizData.forEach((item, qIndex) => {
+                const questionCard = document.createElement('div');
+                questionCard.className = 'question-card';
+
+                const questionText = document.createElement('div');
+                questionText.className = 'question-text';
+                questionText.textContent = item.question;
+                questionCard.appendChild(questionText);
+
+                const optionsGrid = document.createElement('div');
+                optionsGrid.className = 'options-grid';
+
+                item.options.forEach((optText, oIndex) => {
+                    const btn = document.createElement('button');
+                    btn.className = 'option-btn';
+                    btn.textContent = optText;
+                    
+                    btn.onclick = () => handleAnswer(btn, optionsGrid, qIndex, oIndex, item.correctIndex, questionCard);
+                    
+                    optionsGrid.appendChild(btn);
+                });
+                questionCard.appendChild(optionsGrid);
+
+                // Message box for showing right/wrong status
+                const statusBox = document.createElement('div');
+                statusBox.className = 'status-message';
+                statusBox.id = `status-${qIndex}`;
+                questionCard.appendChild(statusBox);
+
+                quizContainer.appendChild(questionCard);
+            });
+        }
+
+        function handleAnswer(selectedBtn, gridElement, questionIndex, selectedIndex, correctIndex, cardElement) {
+            const allButtons = gridElement.querySelectorAll('.option-btn');
+            const statusBox = cardElement.querySelector('.status-message');
+            
+            allButtons.forEach(btn => btn.disabled = true);
+
+            if (selectedIndex === correctIndex) {
+                selectedBtn.classList.add('correct');
+                statusBox.textContent = "إجابة صحيحة ✔";
+                statusBox.classList.add('correct-msg');
+            } else {
+                selectedBtn.classList.add('wrong');
+                allButtons[correctIndex].classList.add('correct');
+                statusBox.textContent = "إجابة خاطئة ✖";
+                statusBox.classList.add('wrong-msg');
+            }
+        }
+
+        renderQuiz();
+    </script>
+</body>
+</html>
